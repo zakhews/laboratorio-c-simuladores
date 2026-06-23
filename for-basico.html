@@ -1,1 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Laboratório C - FOR 2.0</title>
 
+<style>
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+}
+
+/* Layout principal */
+.container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 100vh;
+}
+
+/* Painel esquerdo (fluxo) */
+.left {
+    padding: 20px;
+    border-right: 1px solid #1e293b;
+    overflow-y: auto;
+}
+
+h1 {
+    font-size: 18px;
+    margin-bottom: 10px;
+    color: #38bdf8;
+}
+
+.box {
+    background: #111827;
+    border: 1px solid #1e293b;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+}
+
+/* Fluxo do FOR */
+.flow-step {
+    padding: 8px;
+    margin: 5px 0;
+    border-left: 4px solid #334155;
+}
+
+.active {
+    border-left: 4px solid #38bdf8;
+    background: #0b1220;
+}
+
+/* Painel direito */
+.right {
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.terminal {
+    background: black;
+    color: #00ff88;
+    padding: 10px;
+    height: 200px;
+    overflow-y: auto;
+    font-family: monospace;
+    border-radius: 6px;
+}
+
+button {
+    padding: 10px;
+    margin-right: 5px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    background: #38bdf8;
+    color: #000;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #0ea5e9;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- ================= LEFT ================= -->
+<div class="left">
+
+<h1>🔁 Simulador FOR 2.0</h1>
+
+<div class="box">
+<strong>Código Simulado:</strong><br>
+<code>for (i = 0; i < 5; i++)</code>
+</div>
+
+<div class="box">
+<strong>Fluxo do FOR</strong>
+<div id="flow">
+    <div class="flow-step active" id="step-init">Inicialização: i = 0</div>
+    <div class="flow-step" id="step-cond">Condição: i < 5</div>
+    <div class="flow-step" id="step-body">Execução do corpo</div>
+    <div class="flow-step" id="step-inc">Incremento: i++</div>
+</div>
+</div>
+
+<div class="box">
+<strong>Memória</strong>
+<div id="memory">i = 0</div>
+</div>
+
+<div class="box">
+<strong>Estado Atual</strong>
+<div id="state">Aguardando execução...</div>
+</div>
+
+</div>
+
+<!-- ================= RIGHT ================= -->
+<div class="right">
+
+<div class="box">
+<strong>Terminal</strong>
+<div class="terminal" id="terminal"></div>
+</div>
+
+<div class="box">
+<strong>Expressão Avaliada</strong>
+<div id="expression">-</div>
+</div>
+
+<div class="box">
+<strong>Controles</strong><br><br>
+<button onclick="start()">Iniciar</button>
+<button onclick="nextStep()">Próximo Passo</button>
+<button onclick="reset()">Reset</button>
+</div>
+
+<div class="box">
+<strong>Resumo Final</strong>
+<div id="summary">-</div>
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let i = 0;
+let step = 0;
+let output = [];
+
+function log(msg) {
+    const term = document.getElementById("terminal");
+    term.innerHTML += msg + "<br>";
+    term.scrollTop = term.scrollHeight;
+}
+
+function updateMemory() {
+    document.getElementById("memory").innerText = "i = " + i;
+}
+
+function setActive(stepId) {
+    document.querySelectorAll(".flow-step").forEach(el => el.classList.remove("active"));
+    document.getElementById(stepId).classList.add("active");
+}
+
+function start() {
+    reset();
+    log("Iniciando execução do FOR...");
+    nextStep();
+}
+
+function nextStep() {
+
+    if (step === 0) {
+        setActive("step-init");
+        document.getElementById("state").innerText = "Inicializando variável i";
+        i = 0;
+        updateMemory();
+        step++;
+        return;
+    }
+
+    if (step === 1) {
+        setActive("step-cond");
+        document.getElementById("expression").innerText = `i (${i}) < 5 → ${i < 5}`;
+        
+        if (i < 5) {
+            document.getElementById("state").innerText = "Condição verdadeira";
+            step++;
+        } else {
+            finish();
+        }
+        return;
+    }
+
+    if (step === 2) {
+        setActive("step-body");
+        document.getElementById("state").innerText = "Executando corpo do loop";
+        
+        let msg = `Iteração ${i}`;
+        output.push(msg);
+        log(msg);
+
+        step++;
+        return;
+    }
+
+    if (step === 3) {
+        setActive("step-inc");
+        i++;
+        updateMemory();
+        document.getElementById("state").innerText = "Incremento realizado";
+        step = 1;
+        return;
+    }
+}
+
+function finish() {
+    document.getElementById("state").innerText = "Execução finalizada";
+    document.getElementById("summary").innerText =
+        `Loop executado com sucesso. Total de iterações: ${output.length}`;
+    log("Fim do FOR.");
+}
+
+function reset() {
+    i = 0;
+    step = 0;
+    output = [];
+    document.getElementById("terminal").innerHTML = "";
+    document.getElementById("expression").innerText = "-";
+    document.getElementById("summary").innerText = "-";
+    document.getElementById("state").innerText = "Resetado";
+    updateMemory();
+    setActive("step-init");
+}
+
+</script>
+
+</body>
+</html>
